@@ -2,6 +2,54 @@
     "version": "2.0.0",
     "inputs": [
         {
+            "id": "buildScope",
+            "type": "pickString",
+            "description": "Build Target",
+            "options": [
+                "file",
+                "folder"
+            ],
+            "default": "file"
+        },
+        {
+            "id": "unixCppCompiler",
+            "type": "pickString",
+            "description": "C++ Compiler (Unix)",
+            "options": [
+                "g++-cpp",
+                "zig-cpp"
+            ],
+            "default": "g++-cpp"
+        },
+        {
+            "id": "windowsCppCompiler",
+            "type": "pickString",
+            "description": "C++ Compiler (Windows)",
+            "options": [
+                "zig-cpp"
+            ],
+            "default": "zig-cpp"
+        },
+        {
+            "id": "unixCCompiler",
+            "type": "pickString",
+            "description": "C Compiler (Unix)",
+            "options": [
+                "gcc-c",
+                "zig-c"
+            ],
+            "default": "gcc-c"
+        },
+        {
+            "id": "windowsCCompiler",
+            "type": "pickString",
+            "description": "C Compiler (Windows)",
+            "options": [
+                "zig-c"
+            ],
+            "default": "zig-c"
+        },
+        {
             "id": "cppStandard",
             "type": "pickString",
             "description": "C++ Standard",
@@ -12,7 +60,7 @@
                 "c++20",
                 "c++23"
             ],
-            "default": "c++11"
+            "default": "c++20"
         },
         {
             "id": "cStandard",
@@ -25,7 +73,7 @@
                 "c17",
                 "c23"
             ],
-            "default": "c99"
+            "default": "c11"
         },
         {
             "id": "optimizations",
@@ -52,71 +100,39 @@
     "tasks": [
         {
             "type": "shell",
-            "label": "Create .build directory",
-            "command": "mkdir",
-            "args": [
-                "-p",
-                "${workspaceFolder}/.build"
-            ],
-            "options": {
-                "cwd": "${workspaceFolder}"
-            },
-            "group": "build",
-            "presentation": {
-                "reveal": "silent",
-                "close": true
-            }
-        },
-        {
-            "type": "shell",
-            "label": "GCC C/C++: build active file with g++ (Linux)",
-            "command": "g++",
+            "label": "Build C++",
+            "command": "bash",
             "windows": {
                 "command": "cmd",
                 "args": [
                     "/c",
-                    "echo This task is only available on Linux. && exit 1"
+                    "${workspaceFolder}\\scripts\\build_dispatch.cmd",
+                    "${input:buildScope}",
+                    "${input:windowsCppCompiler}",
+                    "${input:cppStandard}",
+                    "${input:optimizations}",
+                    "${file}",
+                    "${fileDirname}",
+                    "${workspaceFolder}",
+                    "${input:extraArgs}"
                 ]
             },
             "args": [
-                "-std=${input:cppStandard}",
-                "-${input:optimizations}",
-                "-fdiagnostics-color=always",
-                "-Wfatal-errors",
-                "-g",
+                "${workspaceFolder}/scripts/build_dispatch.sh",
+                "${input:buildScope}",
+                "${input:unixCppCompiler}",
+                "${input:cppStandard}",
+                "${input:optimizations}",
                 "${file}",
-                "-o",
-                "${workspaceFolder}/.build/${fileBasenameNoExtension}_${input:optimizations}",
+                "${fileDirname}",
+                "${workspaceFolder}",
                 "${input:extraArgs}"
             ],
             "options": {
-                "cwd": "${fileDirname}"
+                "cwd": "${workspaceFolder}"
             },
             "problemMatcher": [
-                "$gcc"
-            ],
-            "group": {
-                "kind": "build",
-                "isDefault": false
-            }
-        },
-        {
-            "type": "shell",
-            "label": "Zig C/C++: build active file with zig c++",
-            "command": "zig",
-            "args": [
-                "c++",
-                "-std=${input:cppStandard}",
-                "-${input:optimizations}",
-                "${file}",
-                "-o",
-                "${workspaceFolder}/.build/${fileBasenameNoExtension}_${input:optimizations}.exe",
-                "${input:extraArgs}"
-            ],
-            "options": {
-                "cwd": "${fileDirname}"
-            },
-            "problemMatcher": [
+                "$gcc",
                 "$zig"
             ],
             "group": {
@@ -126,21 +142,39 @@
         },
         {
             "type": "shell",
-            "label": "Zig C: build active file with zig cc",
-            "command": "zig",
+            "label": "Build C",
+            "command": "bash",
+            "windows": {
+                "command": "cmd",
+                "args": [
+                    "/c",
+                    "${workspaceFolder}\\scripts\\build_dispatch.cmd",
+                    "${input:buildScope}",
+                    "${input:windowsCCompiler}",
+                    "${input:cStandard}",
+                    "${input:optimizations}",
+                    "${file}",
+                    "${fileDirname}",
+                    "${workspaceFolder}",
+                    "${input:extraArgs}"
+                ]
+            },
             "args": [
-                "cc",
-                "-std=${input:cStandard}",
-                "-${input:optimizations}",
+                "${workspaceFolder}/scripts/build_dispatch.sh",
+                "${input:buildScope}",
+                "${input:unixCCompiler}",
+                "${input:cStandard}",
+                "${input:optimizations}",
                 "${file}",
-                "-o",
-                "${workspaceFolder}/.build/${fileBasenameNoExtension}_${input:optimizations}.exe",
+                "${fileDirname}",
+                "${workspaceFolder}",
                 "${input:extraArgs}"
             ],
             "options": {
-                "cwd": "${fileDirname}"
+                "cwd": "${workspaceFolder}"
             },
             "problemMatcher": [
+                "$gcc",
                 "$zig"
             ],
             "group": {
