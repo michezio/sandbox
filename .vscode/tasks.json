@@ -26,9 +26,10 @@
             "type": "pickString",
             "description": "C++ Compiler (Windows)",
             "options": [
+                "msvc-cpp",
                 "zig-cpp"
             ],
-            "default": "zig-cpp"
+            "default": "msvc-cpp"
         },
         {
             "id": "unixCCompiler",
@@ -45,9 +46,10 @@
             "type": "pickString",
             "description": "C Compiler (Windows)",
             "options": [
+                "msvc-c",
                 "zig-c"
             ],
-            "default": "zig-c"
+            "default": "msvc-c"
         },
         {
             "id": "cppStandard",

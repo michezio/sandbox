@@ -34,7 +34,11 @@ if /I "%scope%"=="folder" (
 
     if /I "%toolchain%"=="zig-cpp" (
         set "is_cpp=1"
+    ) else if /I "%toolchain%"=="msvc-cpp" (
+        set "is_cpp=1"
     ) else if /I "%toolchain%"=="zig-c" (
+        set "is_cpp=0"
+    ) else if /I "%toolchain%"=="msvc-c" (
         set "is_cpp=0"
     ) else (
         echo Unknown toolchain: %toolchain%
