@@ -1,0 +1,15 @@
+.build/
+.cache/
+.out/
+.DS_Store
+
+*.o
+*.obj
+*.lib
+*.a
+*.so
+*.pdb
+*.exe
+*.dll
+
+sandbox/*

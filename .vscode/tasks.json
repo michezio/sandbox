@@ -1,0 +1,152 @@
+{
+    "version": "2.0.0",
+    "inputs": [
+        {
+            "id": "cppStandard",
+            "type": "pickString",
+            "description": "C++ Standard",
+            "options": [
+                "c++11",
+                "c++14",
+                "c++17",
+                "c++20",
+                "c++23"
+            ],
+            "default": "c++11"
+        },
+        {
+            "id": "cStandard",
+            "type": "pickString",
+            "description": "C Standard",
+            "options": [
+                "c89",
+                "c99",
+                "c11",
+                "c17",
+                "c23"
+            ],
+            "default": "c99"
+        },
+        {
+            "id": "optimizations",
+            "type": "pickString",
+            "description": "Optimization Level",
+            "options": [
+                "O0",
+                "O1",
+                "O2",
+                "O3",
+                "Ofast",
+                "Os",
+                "Oz"
+            ],
+            "default": "O0"
+        },
+        {
+            "id": "extraArgs",
+            "type": "promptString",
+            "description": "Extra Compiler Arguments",
+            "default": ""
+        }
+    ],
+    "tasks": [
+        {
+            "type": "shell",
+            "label": "Create .build directory",
+            "command": "mkdir",
+            "args": [
+                "-p",
+                "${workspaceFolder}/.build"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "group": "build",
+            "presentation": {
+                "reveal": "silent",
+                "close": true
+            }
+        },
+        {
+            "type": "shell",
+            "label": "GCC C/C++: build active file with g++ (Linux)",
+            "command": "g++",
+            "windows": {
+                "command": "cmd",
+                "args": [
+                    "/c",
+                    "echo This task is only available on Linux. && exit 1"
+                ]
+            },
+            "args": [
+                "-std=${input:cppStandard}",
+                "-${input:optimizations}",
+                "-fdiagnostics-color=always",
+                "-Wfatal-errors",
+                "-g",
+                "${file}",
+                "-o",
+                "${workspaceFolder}/.build/${fileBasenameNoExtension}_${input:optimizations}",
+                "${input:extraArgs}"
+            ],
+            "options": {
+                "cwd": "${fileDirname}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": false
+            }
+        },
+        {
+            "type": "shell",
+            "label": "Zig C/C++: build active file with zig c++",
+            "command": "zig",
+            "args": [
+                "c++",
+                "-std=${input:cppStandard}",
+                "-${input:optimizations}",
+                "${file}",
+                "-o",
+                "${workspaceFolder}/.build/${fileBasenameNoExtension}_${input:optimizations}.exe",
+                "${input:extraArgs}"
+            ],
+            "options": {
+                "cwd": "${fileDirname}"
+            },
+            "problemMatcher": [
+                "$zig"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": false
+            }
+        },
+        {
+            "type": "shell",
+            "label": "Zig C: build active file with zig cc",
+            "command": "zig",
+            "args": [
+                "cc",
+                "-std=${input:cStandard}",
+                "-${input:optimizations}",
+                "${file}",
+                "-o",
+                "${workspaceFolder}/.build/${fileBasenameNoExtension}_${input:optimizations}.exe",
+                "${input:extraArgs}"
+            ],
+            "options": {
+                "cwd": "${fileDirname}"
+            },
+            "problemMatcher": [
+                "$zig"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": false
+            }
+        }
+    ]
+}
