@@ -13,3 +13,4 @@
 *.dll
 
 sandbox/*
+!sandbox/.gitkeep
