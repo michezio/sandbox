@@ -28,7 +28,11 @@ if [[ ! -f "$sources_file" ]]; then
     exit 2
 fi
 
-mapfile -d '' -t files < "$sources_file"
+files=()
+while IFS= read -r -d '' file; do
+    files+=("$file")
+done < "$sources_file"
+
 if [[ ${#files[@]} -eq 0 ]]; then
     echo "No source files found to compile"
     exit 1
