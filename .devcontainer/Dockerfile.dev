@@ -12,9 +12,9 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get -y install \
     build-essential gcc gdb cmake git nano file wget curl xz-utils ripgrep \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Zig 0.15.2
+# Install Zig 0.17.1
 RUN set -e; \
-    ZIG_VERSION="0.15.2"; \
+    ZIG_VERSION="0.17.1"; \
     ARCH=$(uname -m); \
     case "$ARCH" in \
         x86_64)  ZIG_ARCH="x86_64" ;; \
