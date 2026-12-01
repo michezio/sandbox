@@ -12,44 +12,28 @@
             "default": "file"
         },
         {
-            "id": "unixCppCompiler",
+            "id": "cppCompiler",
             "type": "pickString",
-            "description": "C++ Compiler (Unix)",
+            "description": "C++ Compiler",
             "options": [
-                "g++-cpp",
-                "zig-cpp"
+                "auto",
+                "g++",
+                "zig",
+                "msvc"
             ],
-            "default": "g++-cpp"
+            "default": "auto"
         },
         {
-            "id": "windowsCppCompiler",
+            "id": "cCompiler",
             "type": "pickString",
-            "description": "C++ Compiler (Windows)",
+            "description": "C Compiler",
             "options": [
-                "msvc-cpp",
-                "zig-cpp"
+                "auto",
+                "gcc",
+                "zig",
+                "msvc"
             ],
-            "default": "msvc-cpp"
-        },
-        {
-            "id": "unixCCompiler",
-            "type": "pickString",
-            "description": "C Compiler (Unix)",
-            "options": [
-                "gcc-c",
-                "zig-c"
-            ],
-            "default": "gcc-c"
-        },
-        {
-            "id": "windowsCCompiler",
-            "type": "pickString",
-            "description": "C Compiler (Windows)",
-            "options": [
-                "msvc-c",
-                "zig-c"
-            ],
-            "default": "msvc-c"
+            "default": "auto"
         },
         {
             "id": "cppStandard",
@@ -101,41 +85,28 @@
     ],
     "tasks": [
         {
-            "type": "shell",
+            "type": "process",
             "label": "Build C++",
-            "command": "bash",
-            "windows": {
-                "command": "cmd",
-                "args": [
-                    "/c",
-                    "${workspaceFolder}\\scripts\\build_dispatch.cmd",
-                    "${input:buildScope}",
-                    "${input:windowsCppCompiler}",
-                    "${input:cppStandard}",
-                    "${input:optimizations}",
-                    "${file}",
-                    "${fileDirname}",
-                    "${workspaceFolder}",
-                    "${input:extraArgs}"
-                ]
-            },
+            "command": "${command:python.interpreterPath}",
             "args": [
-                "${workspaceFolder}/scripts/build_dispatch.sh",
-                "${input:buildScope}",
-                "${input:unixCppCompiler}",
-                "${input:cppStandard}",
-                "${input:optimizations}",
-                "${file}",
-                "${fileDirname}",
-                "${workspaceFolder}",
-                "${input:extraArgs}"
+                "${workspaceFolder}/_sandbox/scripts/build.py",
+                "--language", "cpp",
+                "--scope", "${input:buildScope}",
+                "--compiler", "${input:cppCompiler}",
+                "--standard", "${input:cppStandard}",
+                "--optimization", "${input:optimizations}",
+                "--file", "${file}",
+                "--directory", "${fileDirname}",
+                "--workspace", "${workspaceFolder}",
+                "--extra-args", "${input:extraArgs}"
             ],
             "options": {
                 "cwd": "${workspaceFolder}"
             },
             "problemMatcher": [
                 "$gcc",
-                "$zig"
+                "$zig",
+                "$msCompile"
             ],
             "group": {
                 "kind": "build",
@@ -143,41 +114,28 @@
             }
         },
         {
-            "type": "shell",
+            "type": "process",
             "label": "Build C",
-            "command": "bash",
-            "windows": {
-                "command": "cmd",
-                "args": [
-                    "/c",
-                    "${workspaceFolder}\\scripts\\build_dispatch.cmd",
-                    "${input:buildScope}",
-                    "${input:windowsCCompiler}",
-                    "${input:cStandard}",
-                    "${input:optimizations}",
-                    "${file}",
-                    "${fileDirname}",
-                    "${workspaceFolder}",
-                    "${input:extraArgs}"
-                ]
-            },
+            "command": "${command:python.interpreterPath}",
             "args": [
-                "${workspaceFolder}/scripts/build_dispatch.sh",
-                "${input:buildScope}",
-                "${input:unixCCompiler}",
-                "${input:cStandard}",
-                "${input:optimizations}",
-                "${file}",
-                "${fileDirname}",
-                "${workspaceFolder}",
-                "${input:extraArgs}"
+                "${workspaceFolder}/_sandbox/scripts/build.py",
+                "--language", "c",
+                "--scope", "${input:buildScope}",
+                "--compiler", "${input:cCompiler}",
+                "--standard", "${input:cStandard}",
+                "--optimization", "${input:optimizations}",
+                "--file", "${file}",
+                "--directory", "${fileDirname}",
+                "--workspace", "${workspaceFolder}",
+                "--extra-args", "${input:extraArgs}"
             ],
             "options": {
                 "cwd": "${workspaceFolder}"
             },
             "problemMatcher": [
                 "$gcc",
-                "$zig"
+                "$zig",
+                "$msCompile"
             ],
             "group": {
                 "kind": "build",
